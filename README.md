@@ -2,7 +2,9 @@
 
 A unified web threat analysis, session monitoring and network behaviour prototype. Prahari combines phishing URL classification, SQL injection, XSS, command injection and path traversal analysis in one API, workspace, policy and history store.
 
-**Start here:** Python 3.12 + Node.js 22 or newer → extract the project → double-click `run_protected_demo.bat` → open http://127.0.0.1:3000/ and http://127.0.0.1:8000/.
+**Quickest start (Windows): double-click **START.bat**. It installs everything on first run and opens both pages.
+
+Start here:** Python 3.12 + Node.js 22 or newer → extract the project → double-click `run_protected_demo.bat` → open http://127.0.0.1:3000/ and http://127.0.0.1:8000/.
 
 ## Session and network upgrade
 
