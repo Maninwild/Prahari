@@ -15,8 +15,14 @@ RULES = [
     ("Cross-Site Scripting", "JavaScript URL scheme", r"\bjavascript\s*:"),
     ("Command Injection", "Shell separator followed by command", r"(?:[;&|]|\n)\s*(?:whoami|id|uname|cat|dir|pwd|type)\b"),
     ("Command Injection", "Shell command substitution", r"(?:\$\(|\x60)\s*(?:whoami|id|uname|cat|dir|pwd|type)\b"),
-    ("Path Traversal", "Parent-directory traversal", r"\.{2,}[/\\]+"),
+    # v2.1: a single "../" in prose is not traversal. Require repeated segments,
+    # a parameter/path context, or a sensitive target after the traversal.
+    ("Path Traversal", "Parent-directory traversal", r"(?:(?:\.{2,}[/\\]+){2,}|(?:^|[=/\\'\"])\.{2,}[/\\]+(?=\S)|\.{2,}[/\\]+(?:[\w.-]+[/\\])*(?:etc|windows|winnt|boot|proc|root|var|usr|home|system32|passwd|shadow|win\.ini|\.env|\.ssh|config)\b)"),
     ("Path Traversal", "Sensitive absolute file parameter", r"""(?:file|path|doc|name)\s*=\s*['"]?(?:/etc/(?:passwd|shadow|hosts)|[a-z]:\\windows\\win\.ini)"""),
+    # v2.1 additions (appended so existing PRH IDs stay stable; Review, not Block).
+    ("Path Traversal", "Percent-encoded parent-directory traversal", r"(?:\.|%2e|%252e){2}(?:%2f|%5c|%252f|%255c)"),
+    ("SQL Injection", "Quoted always-true comparison", r"""['"]\s*(?:or|and)\s+['"]?(\w+)['"]?\s*=\s*['"]?\1\b"""),
+    ("Command Injection", "Command substitution or pipe to shell", r"\$\(\s*[a-z]|\|\s*(?:ba|z)?sh\b"),
 ]
 
 def normalize_request(text):

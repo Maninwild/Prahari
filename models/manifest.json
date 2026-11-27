@@ -1,8 +1,8 @@
 {
   "request": {
     "file": "request_baseline.pkl",
-    "sha256": "496c69d18e7d1e37418e97551842b4006e7ab797b3b1d65e776b8e18ec02a152",
-    "version": "request-experimental-0.1",
+    "sha256": "bdd4833be30ed393a3cb586b2559d340fade8ad302685b24ea7ac4e443f2953e",
+    "version": "request-experimental-0.2",
     "calibrated": false,
     "block_eligible": false
   },
@@ -20,6 +20,6 @@
     "pandas": "2.2.3",
     "joblib": "1.5.3"
   },
-  "request_training_rows": 100,
-  "training_source_sha256": "84a5f641f4a5cfcfbda540354566a44e44dcc326deb6c119c7f2e6e3d32f4abc"
+  "request_training_rows": 198,
+  "training_source_sha256": "a29df17c716e0ae4146deda905a8db53d2b699dcb6fa523b6302e0ce819e4f02"
 }

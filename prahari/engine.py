@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+import os
 import time
 import uuid
 from .schemas import ScanResult, Finding
@@ -10,6 +11,8 @@ class Engine:
     def __init__(self, models, demo_strict=False):
         self.models = models
         self.demo_strict = demo_strict
+        # PRAHARI_PHISHING_BLOCK: percent threshold for Protect-mode phishing blocks; 0 disables.
+        self.phishing_block = float(os.getenv('PRAHARI_PHISHING_BLOCK', '99'))
 
     def scan(self, data):
         start = time.perf_counter()
@@ -30,8 +33,10 @@ class Engine:
             try:
                 probabilities = self.models.request(ml_text)
                 ranking = sorted(probabilities, key=probabilities.get, reverse=True)
-                uncertain = probabilities[ranking[0]] < .55 or probabilities[ranking[0]] - probabilities[ranking[1]] < .12
-                signals['request'] = {'probabilities':probabilities, 'calibrated':False, 'training':'100 synthetic examples', 'leading_class':ranking[0]}
+                weak = probabilities[ranking[0]] < .55 or probabilities[ranking[0]] - probabilities[ranking[1]] < .12
+                attack_mass = 1 - probabilities.get('Normal', 0)
+                uncertain = 'attack' if weak and attack_mass >= .5 else bool(weak)
+                signals['request'] = {'probabilities':probabilities, 'calibrated':False, 'training':'authored examples (see models/manifest.json)', 'leading_class':ranking[0]}
                 for label, category in LABELS.items():
                     findings.append(Finding(detector='request_ml', category=category, evidence_kind='model', summary='Uncalibrated request model score', score=100*probabilities[label], component='supported_components'))
             except Exception:
@@ -44,5 +49,5 @@ class Engine:
                 findings.append(Finding(detector='phishing', category='phishing', evidence_kind='model', summary='Calibrated URL model score (source-domain evaluation)', score=100*probability, component='url'))
             except Exception:
                 coverage['phishing'] = 'error'
-        decision, risk, scores, reasons = decide(findings, coverage, uncertain, self.demo_strict)
+        decision, risk, scores, reasons = decide(findings, coverage, uncertain, self.demo_strict, self.phishing_block)
         return ScanResult(scan_id=uuid.uuid4().hex, created_at=datetime.now(timezone.utc).isoformat(), status='partial' if any(v in ('error','partial') for v in coverage.values()) else 'complete', decision=decision, risk_score=risk, category_scores=scores, findings=findings, coverage=coverage, reasons=parsed.issues+reasons, model_signals=signals, versions={**self.models.versions, 'rules':RULESET_VERSION, 'policy':VERSION+('-demo-strict' if self.demo_strict else '')}, analysis_ms=round((time.perf_counter()-start)*1000,2))

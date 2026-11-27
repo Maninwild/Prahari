@@ -73,7 +73,36 @@ class CoreTests(unittest.TestCase):
         self.assertEqual(r.decision,'Review');self.assertEqual(r.coverage['phishing'],'error')
 
     def test_uncertainty_review(self):
-        self.assertEqual(self.scan('zzzzqqqqxxx').decision,'Review')
+        # v2.1: an ambiguous model score alone no longer forces Review unless it leans to an attack class.
+        r=self.scan('zzzzqqqqxxx')
+        self.assertEqual(r.decision,'Allow')
+        self.assertFalse(any(f.evidence_kind=='rule' for f in r.findings))
+
+    def test_v21_benign_holdout_mostly_allowed(self):
+        cases=json.loads((Path(__file__).parent/'benign_holdout.json').read_text())
+        strict=Engine(self.models,True)
+        decisions=[strict.scan(ScanInput(input_type='payload',content=c)).decision for c in cases]
+        self.assertEqual(decisions.count('Block'),0)
+        self.assertGreaterEqual(decisions.count('Allow')/len(cases),.8)
+
+    def test_v21_single_parent_reference_in_prose_not_traversal(self):
+        for text in ['How do I use ../ in a relative path?','Relative paths like ../images are fine']:
+            r=Engine(self.models,True).scan(ScanInput(input_type='payload',content=text))
+            self.assertNotIn('path_traversal',{f.category for f in r.findings if f.evidence_kind=='rule'})
+            self.assertNotEqual(r.decision,'Block')
+
+    def test_v21_traversal_variants_still_detected(self):
+        for text in ['../../etc/passwd','file=../config.php','..%2f..%2fwindows%2fwin.ini','....//....//etc/passwd','../.env']:
+            r=self.scan(text)
+            self.assertIn('path_traversal',{f.category for f in r.findings if f.evidence_kind=='rule'},text)
+
+    def test_v21_high_confidence_phishing_blocks_only_in_protect(self):
+        url='http://paypa1-secure-login.verify-account.xyz/signin'
+        self.assertEqual(self.scan(url,'url').decision,'Review')
+        strict=Engine(self.models,True)
+        self.assertEqual(strict.scan(ScanInput(input_type='url',content=url)).decision,'Block')
+        strict.phishing_block=0
+        self.assertEqual(strict.scan(ScanInput(input_type='url',content=url)).decision,'Review')
 
     def test_demo_block_is_advisory_and_explicit(self):
         r=Engine(self.models,demo_strict=True).scan(ScanInput(input_type='payload',content='<script>alert(1)</script>'))
