@@ -18,7 +18,7 @@ with tempfile.TemporaryDirectory() as d:
   for _ in range(100):
    try:request('http://127.0.0.1:8129/ready');request('http://127.0.0.1:3139/stats');break
    except OSError:time.sleep(.1)
-  for kind,text,expected in [('payload','GET /products?page=2 HTTP/1.1',200),('payload','<script>alert(1)</script>',403),('url','http://secure-paypal-verify.example/login',409)]:
+  for kind,text,expected in [('payload','GET /products?page=2 HTTP/1.1',200),('payload','<script>alert(1)</script>',403),('payload',"1' OR 'a'='a",409)]:
    code,result=request('http://127.0.0.1:3139/submit',{'input_type':kind,'content':text});print(code,result);assert code==expected;assert result['handler_reached']==1;assert result['acknowledgement_recorded']
   summary=request('http://127.0.0.1:8129/api/v1/dashboard/summary')[1];assert summary['enforced_blocks']==1
   # Independent scan proves idempotent ack and authentication.

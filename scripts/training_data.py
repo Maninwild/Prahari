@@ -98,3 +98,60 @@ TRAINING_DATA = {
         "GET /view?file=C:\\Windows\\win.ini", "GET /logs?name=..%2F..%2Fserver.log",
     ],
 }
+
+# v2.1: realistic benign text added to reduce false positives on ordinary input.
+# Kept separate from evaluation/request_cases.json and tests/benign_holdout.json.
+BENIGN_V21 = [
+    # names and apostrophes
+    "name=Sean O'Neill&city=Dublin", "Mary D'Souza", "Kevin O'Hara", "Ravi's notebook",
+    "comment=It's a great product, I'd buy it again", "Don't forget the meeting",
+    "author=Flannery O'Connor", "That's what she said in class", "We're closing at six",
+    "title=Children's Day celebration", "Priya's birthday party", "I can't log in today",
+    # prose that uses SQL keywords
+    "Please select your preferred delivery slot", "Drop me a message when you are free",
+    "We will update the table of contents tomorrow", "Insert the card and wait",
+    "Choose one: union bank or state bank", "Delete old photos to free up space",
+    "message=Can we alter the schedule for Friday?", "Join the union meeting at 5",
+    "Select all that apply from the list below", "Where can I order a replacement charger?",
+    "The database course starts next week", "I want to drop the course and take another",
+    "Truncate the summary to two lines", "Grant access to the shared folder please",
+    # punctuation-heavy everyday text
+    "Bring snacks; the session runs long", "Tea & coffee will be served",
+    "Q&A session at 4pm; all welcome", "Terms & conditions apply",
+    "Rock & roll night | Friday", "Option A | Option B | Option C",
+    "Total = price * quantity", "x = 5, y = 10", "3 < 5 and 7 > 2",
+    "Score >= 80 means grade A", "Temperature range: 18 < t < 25",
+    "Cost: Rs. 499 (incl. tax)", "Call me @ 9 tomorrow", "50% off — today only!",
+    "Use #hashtag in your post", "email me at name@example.org",
+    "Is 1=1 always true in maths?", "Ratio 2:1 by weight",
+    # text mentioning code or markup
+    "Wrap the title in <b> tags to make it bold", "Use <br> for a line break",
+    "Add an <img> tag with alt text", "The <div> is misaligned on mobile",
+    "Learn JavaScript basics in 30 days", "How does the onload event work?",
+    "My script for the play is ready", "Read chapter 3 on cross-site scripting defences",
+    "Python tip: use list comprehensions", "Run npm install before starting",
+    "Use cd .. to go up one directory", "Relative paths like ../images are common in HTML",
+    "The file is in the parent folder", "Open docs/guide.md for setup steps",
+    "Type your id below", "Who am I to judge?", "The cat sat on the mat",
+    # paths and form values
+    "file=report-2026.pdf", "path=/images/banner.jpg", "doc=meeting-notes.docx",
+    "name=resume_final_v2.pdf", "redirect=/dashboard", "next=/account/settings",
+    "q=how to prevent sql injection", "q=best laptop under 60000",
+    "q=what is a path traversal attack", "q=xss examples for training",
+    "search=women's running shoes", "query=rock & roll history",
+    "category=men's watches&sort=price_asc", "coupon=SAVE20&qty=2",
+    "username=manju_27&remember=true", "address=12, 3rd Cross, Kengeri, Bengaluru",
+    "phone=+91-9876543210", "dob=2004-05-12", "rating=5&review=Loved it!",
+    # JSON-style content
+    '{"name":"Asha","age":21,"city":"Mysuru"}', '{"comment":"Nice work; keep it up"}',
+    '{"title":"Union budget 2026 highlights"}', '{"query":"select a theme"}',
+    '{"path":"/static/css/main.css"}', '{"note":"5 > 3 & 2 < 4"}',
+    # general sentences
+    "Thanks for the quick reply", "The assignment is due on Monday",
+    "Looking forward to the workshop", "Can you share the slides from today?",
+    "Happy to help with the event", "The bus leaves at 7:30 from gate 2",
+    "Please review my pull request", "Our team won the hackathon!",
+    "Reminder: lab exam on Thursday", "Kindly approve my leave request",
+    "Where is the placement cell?", "Good morning everyone",
+]
+TRAINING_DATA["Normal"] = TRAINING_DATA["Normal"] + BENIGN_V21
